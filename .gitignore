@@ -1,0 +1,39 @@
+# Secrets et configuration locale : ne jamais publier
+.env
+.env.*
+!.env.example
+
+# Python / Django
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+*.sqlite3
+media/
+staticfiles/
+
+# Node / front
+node_modules/
+dist/
+.vite/
+coverage/
+
+# Données, sauvegardes et journaux
+deploy/data/
+backups/
+*.dump
+*.sql
+*.sql.gz
+*.log
+
+# Systèmes et éditeurs
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
