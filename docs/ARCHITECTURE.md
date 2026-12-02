@@ -66,7 +66,8 @@ Installation autonome (sans reverse proxy, par exemple chez un particulier) : Ca
 | Couche | Choix | Pourquoi | Écarté |
 |---|---|---|---|
 | Appli (téléphone, tablette, PC) | **PWA** : Vue 3 + TypeScript + Vite + vite-plugin-pwa | Une seule appli pour tous les écrans, installable depuis le navigateur, fonctionne hors-ligne ; très bien supportée sur Android | App Android séparée dès le départ |
-| Appli Android « magasin » (plus tard) | **Capacitor** (emballe la même appli) | Seulement si besoin : lecteur RFID Bluetooth non compatible navigateur, GPS en arrière-plan, diffusion F-Droid / Play Store | Réécriture native |
+| Lecture des boucles (bâton RFID Bluetooth) | **Web Serial** dans Chrome sur Android (piste principale, à confirmer par test) | Le bâton parle en Bluetooth série ; Chrome sur Android sait s'y connecter directement, sans appli native | — |
+| Appli Android « magasin » (plus tard) | **Capacitor** (emballe la même appli) | Seulement si besoin : GPS en arrière-plan, diffusion F-Droid / Play Store, ou si Web Serial ne convient pas pour le bâton (Web Serial n'existe pas dans Capacitor : il faudrait alors un plugin Bluetooth natif) | Réécriture native |
 | Base locale sur l'appareil | IndexedDB via **Dexie.js** | Stockage robuste dans le navigateur | localStorage (trop limité) |
 | Cartes | **MapLibre GL JS** | Libre, fluide sur mobile, cache hors-ligne possible | Google Maps (propriétaire) |
 | Fonds de carte | **IGN Géoplateforme** (photos aériennes, plan IGN, cadastre) + OpenStreetMap | Données publiques ouvertes, précises en France | — |
@@ -101,7 +102,7 @@ Architecture serveur : **monolithe modulaire** — un seul programme serveur, d�
 | Carte & terrain | parcelles (import Telepac), îlots, paddocks, points d'eau, bâtiments, fonds de carte hors-ligne |
 | Clôtures | tronçons tracés sur photo aérienne ou en marchant ; type (électrique : nombre de fils, fil/ruban ; grillage ursus : hauteur ; barbelé ; filet mobile) ; longueur calculée ; état. Plus tard : électrificateurs et circuits (quels tronçons dépendent de quel poste), mesures de tension géolocalisées, entretien et coûts |
 | Observations & tâches | observation géolocalisée (photo, note vocale, catégorie), rattachable à un tronçon de clôture, une parcelle, un animal… → tâche (à faire, assignée, faite) → coût (temps, matériel, fournitures) |
-| Troupeaux | animaux (n° d'identification, espèce, race, sexe, filiation), lots, mouvements, registre d'élevage ; lecture des boucles au bâton RFID |
+| Troupeaux | animaux (n° d'identification, espèce, race, sexe, filiation), lots, mouvements, registre d'élevage ; lecture des boucles au bâton RFID (Web Serial) |
 | Reproduction | lutte, échographie, carnet d'agnelage / chevrotage, sevrage |
 | Santé | traitements, vaccins, ordonnances, **délais d'attente lait et viande avec alertes** (essentiel quand tout le lait part en fromagerie) |
 | Pâturage | rotations, entrée/sortie des lots par paddock, jours de repos, chargement, hauteur d'herbe |
@@ -197,12 +198,12 @@ docs/       architecture, glossaire, guides
 |---|---|---|
 | 0 — Fondations | dépôt, VM de test, squelette (Docker, Django, PWA, PostGIS), comptes, déploiement, sauvegardes, accès de test HTTPS via le reverse proxy (réseau local + VPN) | Une page « Bonjour » ouverte depuis le téléphone |
 | 1 — Carte, clôtures & observations | carte avec fonds IGN, import des parcelles Telepac, **tracé des clôtures avec longueur calculée**, observation géolocalisée (photo, catégorie, note vocale) rattachée à un tronçon/une parcelle, tâches, **hors-ligne + synchro** | Premier outil utile au quotidien ; valide les briques difficiles |
-| 2 — Troupeaux & pâturage | animaux (import depuis le logiciel de troupeau existant), lots, mouvements, agnelage/chevrotage, santé + délais d'attente, paddocks et rotations, lecture bâton RFID | Cœur élevage |
+| 2 — Troupeaux & pâturage | animaux (import depuis le logiciel de troupeau existant), lots, mouvements, agnelage/chevrotage, santé + délais d'attente, paddocks et rotations, lecture bâton RFID par Web Serial | Cœur élevage |
 | 3 — Stocks, aliments, entretien des clôtures | articles, mouvements, recettes de mélanges ; électrificateurs, circuits, mesures de tension, entretien | |
 | 4 — Lait, fromagerie & ventes | traite, fabrications, lots, traçabilité, PMS, ventes ferme et marchés | |
 | 5 — Matériel & cultures | entretiens, coûts, interventions, récoltes | |
 | 6 — Gestion | trésorerie, coûts par atelier, échanges avec le logiciel comptable | |
-| 7 — Appli Android empaquetée | Capacitor (si le bâton RFID ne fonctionne pas directement avec le navigateur) | Seulement si besoin réel |
+| 7 — Appli Android empaquetée | Capacitor (+ plugin Bluetooth natif si Web Serial ne convient pas pour le bâton) | Seulement si besoin réel |
 
 ## 13. Cohabitation avec les outils existants
 
@@ -214,7 +215,7 @@ Principe : Champ Libre **remplace progressivement**, il ne casse rien. Tant qu'u
   - **vers la compta** : l'appli produit un fichier d'écritures (ventes ferme/marchés, achats saisis) au format tableur, importable par les logiciels qui le permettent (Isacompta propose un import « tableur universel ») ;
   - **depuis la compta** : import du **FEC** (fichier des écritures comptables, export standard de tout logiciel comptable français) pour l'analyse de gestion par atelier.
   - Détails à caler avec un vrai export en phase 6.
-- **Bâton RFID** : s'il sait « taper » le numéro comme un clavier Bluetooth (mode HID), il fonctionnera directement dans l'appli web ; sinon, passage par Capacitor.
+- **Bâton RFID** : bâton de la ferme pilote identifié, Allflex RS320 (série V2) avec module Bluetooth CM301. Il fonctionne très probablement en Bluetooth classique, profil port série (SPP), et non en mode clavier. Piste principale, **à confirmer par un test réel** : l'API Web Serial, que Chrome sur Android sait utiliser avec les appareils Bluetooth série appairés ; l'appli web lit alors le bâton directement. Limites : Chrome (ou Edge) sur Android uniquement, ni Firefox ni iPhone ; bâton à appairer d'abord dans les réglages Android ; HTTPS obligatoire. Repli : Capacitor + plugin Bluetooth natif. Une page de test statique (aucune donnée envoyée) pourra être servie par GitHub Pages.
 - **Tablette** : choisir un modèle Android **avec GPS** (beaucoup de tablettes Wi-Fi seules n'en ont pas), idéalement 4G, écran lisible en extérieur, robuste.
 
 ## 14. Existant dont s'inspirer
@@ -242,11 +243,12 @@ Principe : Champ Libre **remplace progressivement**, il ne casse rien. Tant qu'u
 | 2026-12-02 | Test : même chaîne HTTPS, restreinte au réseau local + VPN |
 | 2026-12-02 | Code en anglais ; interface, documentation et Pull Requests en français |
 | 2026-12-02 | Détails d'infrastructure du mainteneur hors du dépôt public |
+| 2026-12-02 | Bâton RFID : Web Serial (Chrome Android) en piste principale, Capacitor + plugin natif en repli — à confirmer par test terrain |
 
 ## 16. Questions ouvertes
 
 - Logiciel du reverse proxy existant (pour préparer sa configuration).
-- Modèle exact du bâton RFID.
+- Lecture du bâton RFID par Web Serial : à confirmer par un test terrain ; format exact des numéros transmis.
 - Formats d'export disponibles dans les logiciels de troupeau et de parcelles.
 - Régime de TVA (impact sur la partie ventes / encaissement).
 
