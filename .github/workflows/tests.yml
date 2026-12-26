@@ -1,0 +1,81 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+name: Tests
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Serveur
+    runs-on: ubuntu-24.04
+    defaults:
+      run: { working-directory: backend }
+    env:
+      DJANGO_SECRET_KEY: tests-only
+      POSTGRES_DB: champlibre
+      POSTGRES_USER: champlibre
+      POSTGRES_PASSWORD: tests-only
+      POSTGRES_HOST: 127.0.0.1
+    services:
+      db:
+        image: postgis/postgis:18-3.7
+        env:
+          POSTGRES_DB: champlibre
+          POSTGRES_USER: champlibre
+          POSTGRES_PASSWORD: tests-only
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -h 127.0.0.1" --health-interval 5s --health-retries 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9 # v9.0.0
+        with: { version: "0.11.32" }
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libgdal34t64
+      - run: uv sync --locked
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run python manage.py makemigrations --check --dry-run
+      - run: uv run pytest
+
+  frontend:
+    name: Appli
+    runs-on: ubuntu-24.04
+    defaults:
+      run: { working-directory: frontend }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: "24.24.0", cache: npm, cache-dependency-path: frontend/package-lock.json }
+      - run: npm ci --no-audit --no-fund
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+      # Only what reaches users' devices; build tools are reviewed by hand.
+      - run: npm audit --omit=dev
+
+  containers:
+    name: Installation complète
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - name: Start everything as on a real machine
+        run: |
+          sed -e "s/^DJANGO_SECRET_KEY=.*/DJANGO_SECRET_KEY=$(openssl rand -hex 32)/" \
+              -e "s/^POSTGRES_PASSWORD=.*/POSTGRES_PASSWORD=$(openssl rand -hex 32)/" \
+              deploy/.env.example > deploy/.env
+          docker compose -f deploy/compose.yaml up -d --build --wait --wait-timeout 180
+      - name: The app answers and the administration page is closed by default
+        run: sh deploy/verifier.sh
+      - if: failure()
+        run: docker compose -f deploy/compose.yaml logs

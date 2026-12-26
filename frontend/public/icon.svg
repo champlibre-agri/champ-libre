@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+  <rect width="512" height="512" fill="#1E6B35" />
+  <circle cx="352" cy="164" r="46" fill="#F5B800" />
+  <path d="M0 300C130 235 300 250 512 320V512H0Z" fill="#E6F1E8" />
+  <path d="M70 512C120 420 190 350 262 306M210 512C240 430 280 365 330 313M360 512C365 440 380 380 402 326" fill="none" stroke="#1E6B35" stroke-width="16" stroke-linecap="round" />
+</svg>

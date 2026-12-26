@@ -1,0 +1,35 @@
+{
+  "app": { "name": "Champ Libre" },
+  "hello": { "anonymous": "Bonjour", "named": "Bonjour {name}" },
+  "connection": {
+    "checking": "Vérification…",
+    "online": "Connecté",
+    "offline": "Pas de réseau",
+    "trouble": "Serveur en panne"
+  },
+  "checks": {
+    "title": "État de l'appli",
+    "server": "Serveur",
+    "database": "Base de données",
+    "maps": "Cartes",
+    "device": "Marche sans réseau",
+    "ok": "oui",
+    "ko": "non",
+    "unknown": "pas vérifié",
+    "retry": "Vérifier à nouveau"
+  },
+  "login": {
+    "title": "Se connecter",
+    "username": "Identifiant",
+    "password": "Mot de passe",
+    "show_password": "Voir le mot de passe",
+    "submit": "Me connecter",
+    "logout": "Me déconnecter"
+  },
+  "errors": {
+    "invalid_credentials": "Identifiant ou mot de passe incorrect.",
+    "locked": "Trop d'essais. Attends 15 minutes puis recommence.",
+    "network": "Pas de réseau. Réessaie quand tu auras du réseau.",
+    "unexpected": "Quelque chose n'a pas marché. Réessaie dans un moment."
+  }
+}
