@@ -1,0 +1,68 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+name: champ-libre
+
+x-common: &common
+  restart: unless-stopped
+  security_opt: ["no-new-privileges:true"]
+  logging:
+    driver: json-file
+    options: { max-size: "10m", max-file: "5" }
+
+services:
+  db:
+    <<: *common
+    image: postgis/postgis:18-3.7
+    environment:
+      POSTGRES_DB: champlibre
+      POSTGRES_USER: champlibre
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?voir .env.example}
+    volumes: ["db:/var/lib/postgresql"]
+    networks: [data]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "champlibre"]
+      interval: 5s
+      retries: 20
+      start_period: 60s
+
+  backend:
+    <<: *common
+    build: ../backend
+    environment:
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?voir .env.example}
+      DJANGO_ALLOWED_HOSTS: ${DJANGO_ALLOWED_HOSTS:?voir .env.example}
+      POSTGRES_DB: champlibre
+      POSTGRES_USER: champlibre
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?voir .env.example}
+    depends_on:
+      db: { condition: service_healthy }
+    networks: [data, web]
+    read_only: true
+    tmpfs: ["/tmp"]
+    cap_drop: [ALL]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8000/api/health', timeout=3)"]
+      interval: 10s
+      retries: 12
+      start_period: 60s
+
+  web:
+    <<: *common
+    build: ../frontend
+    environment:
+      TRUSTED_PROXIES: ${TRUSTED_PROXIES:-127.0.0.1/32}
+      ADMIN_RANGES: ${ADMIN_RANGES:-127.0.0.1/32}
+    depends_on:
+      backend: { condition: service_healthy }
+    ports: ["${HTTP_BIND:-127.0.0.1}:${HTTP_PORT:-8080}:8080"]
+    networks: [web]
+    read_only: true
+    tmpfs: ["/tmp", "/config", "/data"]
+    cap_drop: [ALL]
+
+networks:
+  # The database network has no way out to the internet.
+  data: { internal: true }
+  web: {}
+
+volumes:
+  db: {}

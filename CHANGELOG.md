@@ -8,6 +8,8 @@ Toutes les évolutions notables du projet sont notées ici. Format inspiré de [
 
 - Fondations du dépôt : présentation (README), document d'architecture, règles de travail (CLAUDE.md), glossaire métier français ↔ anglais, `.gitignore` et `.editorconfig`.
 - Règles d'interface validées sur maquette (`docs/INTERFACE.md`).
+- Squelette de l'appli : serveur Django, base PostgreSQL + PostGIS, page « Bonjour » installable et utilisable sans réseau, connexion avec un compte personnel.
+- Installation avec Docker Compose (`deploy/README.md`) et tests automatiques à chaque Pull Request.
 
 ### Modifié
 

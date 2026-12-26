@@ -34,7 +34,7 @@ Le détail est dans [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## Technique en bref
 
-Appli web installable (PWA, Vue 3), serveur Django, PostgreSQL + PostGIS, déploiement avec Docker Compose.
+Appli web installable (PWA, Vue 3), serveur Django, PostgreSQL + PostGIS, déploiement avec Docker Compose. Pour l'installer : [deploy/README.md](deploy/README.md).
 
 ## Contribuer
 
