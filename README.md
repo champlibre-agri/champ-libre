@@ -38,7 +38,7 @@ Appli web installable (PWA, Vue 3), serveur Django, PostgreSQL + PostGIS, déplo
 
 ## Contribuer
 
-Le projet démarre. Les règles de travail sont dans [CLAUDE.md](CLAUDE.md) et le vocabulaire dans [docs/GLOSSAIRE.md](docs/GLOSSAIRE.md). Les retours d'agriculteurs et d'agricultrices sont les bienvenus dans les *Issues*.
+Le projet démarre. Les règles de travail sont dans [CLAUDE.md](CLAUDE.md), le vocabulaire dans [docs/GLOSSAIRE.md](docs/GLOSSAIRE.md) et les règles d'interface dans [docs/INTERFACE.md](docs/INTERFACE.md). Les retours d'agriculteurs et d'agricultrices sont les bienvenus dans les *Issues*.
 
 ## Licence
 

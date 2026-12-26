@@ -7,3 +7,8 @@ Toutes les évolutions notables du projet sont notées ici. Format inspiré de [
 ### Ajouté
 
 - Fondations du dépôt : présentation (README), document d'architecture, règles de travail (CLAUDE.md), glossaire métier français ↔ anglais, `.gitignore` et `.editorconfig`.
+- Règles d'interface validées sur maquette (`docs/INTERFACE.md`).
+
+### Modifié
+
+- Architecture en version 0.4 : rôle et fin de vie des maquettes visuelles, choix d'une bibliothèque de composants ajouté aux questions ouvertes.

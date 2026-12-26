@@ -1,6 +1,6 @@
 # Champ Libre — Document d'architecture
 
-**Version 0.3 — 2 décembre 2026 — Statut : validé dans les grandes lignes, détails à affiner au fil des phases**
+**Version 0.4 — 13 décembre 2026 — Statut : validé dans les grandes lignes, détails à affiner au fil des phases**
 
 Ce document est la référence technique du projet. Toute personne (ou conversation Claude) qui travaille sur le code le lit avant d'agir. Les détails propres à l'infrastructure du mainteneur (réseau, adresses, machines) ne sont volontairement **pas** publiés ici.
 
@@ -138,6 +138,7 @@ Bonus : une coupure internet ou électrique chez l'hébergeur ne bloque pas les 
 - **Mode simple / mode complet**.
 - Utilisable à une main sur smartphone.
 - **Testé par de vrais utilisateurs** peu à l'aise avec l'informatique avant chaque version.
+- Les règles détaillées validées sur maquette (couleurs, tailles, composants, parcours) sont reportées dans `docs/INTERFACE.md` (voir §11, « Maquettes visuelles »).
 
 ## 10. Sécurité, accès et sauvegardes
 
@@ -162,7 +163,7 @@ Dépôt GitHub unique et public : `champlibre-agri/champ-libre`.
 backend/    serveur Django (API)
 frontend/   appli PWA (Vue)
 deploy/     docker-compose, Caddy, scripts d'installation et de sauvegarde
-docs/       architecture, glossaire, guides
+docs/       architecture, glossaire, interface, guides
 ```
 
 - **Cycle** : Claude code une fonctionnalité sur une branche → *Pull Request* avec résumé et « Comment tester » → tests automatiques → le mainteneur teste sur la VM de test → validation → fusion dans `main`.
@@ -171,6 +172,13 @@ docs/       architecture, glossaire, guides
 - Versions numérotées et `CHANGELOG.md`.
 - Les règles de travail détaillées sont dans `CLAUDE.md`.
 - Les détails d'infrastructure du mainteneur sont conservés hors du dépôt public.
+
+**Maquettes visuelles (artefacts Claude)**
+- **Rôle** : seulement *voir* l'apparence et l'ergonomie d'un écran avant de le coder, et l'essayer sur téléphone. Aucune maquette n'entre dans le dépôt : structure, fonctionnel **et visuel final** passent par GitHub et la VM de test.
+- **Fin de vie** : une maquette s'arrête dès que son écran tourne sur la VM de test. C'est alors la VM qui fait référence ; les retouches suivantes se font dans GitHub, plus dans la maquette.
+- **Ce qui reste** : les règles validées sont reportées dans `docs/INTERFACE.md` (complète le §9). Une capture de la maquette validée peut accompagner la Pull Request de l'écran concerné.
+- **Données inventées uniquement**, comme dans le dépôt.
+- **Ordre** : les parcours (ordre des écrans, nombre de touches, taille des boutons) se maquettent tout de suite ; l'apparence fine se dessine dans le style de la bibliothèque de composants retenue (§16).
 
 **Langues**
 - Interface : français d'abord, via des fichiers de traduction (aucun texte en dur).
@@ -244,6 +252,7 @@ Principe : Champ Libre **remplace progressivement**, il ne casse rien. Tant qu'u
 | 2026-12-02 | Code en anglais ; interface, documentation et Pull Requests en français |
 | 2026-12-02 | Détails d'infrastructure du mainteneur hors du dépôt public |
 | 2026-12-02 | Bâton RFID : Web Serial (Chrome Android) en piste principale, Capacitor + plugin natif en repli — à confirmer par test terrain |
+| 2026-12-13 | Maquettes visuelles en artefact Claude (données inventées, jetables) pour valider l'apparence et l'ergonomie ; tout le code (structure, fonctionnel et visuel final) passe par GitHub et la VM de test. Les règles validées sont reportées dans `docs/INTERFACE.md` (règles détaillées au §11) |
 
 ## 16. Questions ouvertes
 
@@ -251,6 +260,7 @@ Principe : Champ Libre **remplace progressivement**, il ne casse rien. Tant qu'u
 - Lecture du bâton RFID par Web Serial : à confirmer par un test terrain ; format exact des numéros transmis.
 - Formats d'export disponibles dans les logiciels de troupeau et de parcelles.
 - Régime de TVA (impact sur la partie ventes / encaissement).
+- Bibliothèque de composants Vue (boutons, listes, formulaires prêts à l'emploi) : à choisir avant de dessiner l'apparence fine des maquettes ; elle doit permettre les règles du §9 (gros boutons, contraste fort, usage à une main).
 
 ## Glossaire (pour les non-informaticiens)
 
@@ -264,3 +274,5 @@ Principe : Champ Libre **remplace progressivement**, il ne casse rien. Tant qu'u
 - **Pull Request** : proposition de modification, testée et validée avant d'être intégrée.
 - **FEC** : fichier des écritures comptables, format standard exporté par tout logiciel de comptabilité français.
 - **Synchronisation** : échange des saisies entre le téléphone et le serveur.
+- **Maquette** : image cliquable d'un écran, sans vrai fonctionnement, pour juger l'apparence et la facilité d'usage avant de coder.
+- **Bibliothèque de composants** : jeu de boutons, listes et formulaires prêts à l'emploi qui donne son apparence à l'appli.

@@ -48,7 +48,7 @@ Le mainteneur, Seb, est agriculteur et débutant en informatique. C'est lui qui 
 
 ## Ergonomie
 
-Respecter le §9 de l'architecture : 3 touches maximum pour une action courante, gros boutons, contraste fort, pré-remplissage, pas de « Êtes-vous sûr ? » mais un bouton « Annuler », vocabulaire paysan.
+Respecter le §9 de l'architecture et les règles détaillées de `docs/INTERFACE.md` (couleurs, tailles, éléments communs, parcours validés) : 3 touches maximum pour une action courante, gros boutons, contraste fort, pré-remplissage, pas de « Êtes-vous sûr ? » mais un bouton « Annuler », vocabulaire paysan.
 
 ## Qualité
 
